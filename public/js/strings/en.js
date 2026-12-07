@@ -1,0 +1,281 @@
+// English strings. Keys match ru.js.
+// In each test, hint says what to do; good and bad describe a normal panel and a defect,
+// so both can be recognised even on a monitor that has no defects.
+
+const num = (v, d = 1) => v.toFixed(d);
+
+export default {
+  num,
+
+  groups: {
+    fills: ['Solid colors', 'Dead and stuck pixels, backlight uniformity, tint near the edges.'],
+    shadows: ['Shadows and bleed', 'IPS glow in the corners, backlight bleed along the edges, detail in dark and bright areas.'],
+    color: ['Gradients and color', 'Banding in smooth ramps, neutral grays, saturation and the sRGB mode.'],
+    sharp: ['Sharpness', 'Pixel patterns, gamma and text. Check them at 100% zoom.'],
+    motion: ['Motion', 'Trails behind moving objects, text readability and the frame rate in the browser.'],
+    images: ['Scenes', 'Game screenshots captured at 8K and frames from the film Tears of Steel in 4K. The site picks a 2560 or 1920 pixel wide version for your screen.'],
+  },
+
+  fill: {
+    color: {
+      hint: 'Look for dots of a different color. Switch to another fill and check the same spot.',
+      good: 'Even color across the whole screen.',
+      bad: 'A dot in the same place on every fill. On white it is black or colored; on black it glows white, red, green or blue. Switch fills and check that spot again.',
+    },
+    gray: {
+      hint: 'Compare the center, the corners and the edges.',
+      good: 'Even gray. Slightly darker corners are normal on almost every monitor.',
+      bad: 'Visible blotches, bands, “dirty” streaks, a pink or green tint along one edge. On OLED, the outline of a keyboard or status bar shows through.',
+    },
+    nearBlack: {
+      hint: 'Dim the lights and compare with the black fill (K key).',
+      good: 'Even dark gray. On IPS, the darkest one (RGB 5) can look almost black. That is normal.',
+      bad: 'A bright patch at the edge that stays put when you lean to the side and shows in dark scenes at your usual brightness.',
+    },
+  },
+
+  tests: {
+    black: {
+      title: 'Black',
+      hint: 'Look for glowing dots. Then check the corners and edges and lean a little to the side.',
+      good: 'Even black. On IPS in a dark room the corners glow slightly and change as you move your head.',
+      bad: 'A colored or white dot. Bright patches along the edge that you see head-on and that do not change as you move your head.',
+    },
+    white: {
+      title: 'White',
+      hint: 'Look for dark dots. Compare the center and the edges.',
+      good: 'Even white. The edges can be slightly darker than the center.',
+      bad: 'A dark dot that stays in the same place. Yellow or gray blotches, bands.',
+    },
+    red: { title: 'Red' },
+    green: { title: 'Green' },
+    blue: { title: 'Blue' },
+    cyan: { title: 'Cyan' },
+    magenta: { title: 'Magenta' },
+    yellow: { title: 'Yellow' },
+    gray75: { title: 'Gray 75%' },
+    gray50: { title: 'Gray 50%' },
+    gray25: { title: 'Gray 25%' },
+
+    space: {
+      title: 'Nebula', sub: 'rendered at screen resolution',
+      hint: 'Look at the dark corners, then at the edge of the planet.',
+      good: 'The corners are black or show faint IPS glow. Light on the planet fades smoothly into shadow.',
+      bad: 'Bright patches along the screen edge. The planet’s shadow breaks into steps or blotches.',
+    },
+    'black-levels': {
+      title: 'Black levels', sub: '1 to 40 on a background of 0',
+      hint: 'Dim the lights and find the square with the lowest number that still stands out from the background.',
+      good: 'In a dim room you can make out the outline of squares 2–5. The darkest ones are easy to miss. That is normal.',
+      bad: 'Above 8 and 10 you see only black background: dark scenes will lose detail. Check the RGB range, gamma and the shadow boost setting in the monitor menu.',
+    },
+    'white-levels': {
+      title: 'White levels', sub: '210 to 254 on a background of 255',
+      hint: 'Find the square with the highest number that still stands out from the white background.',
+      good: 'Square 250 is still visible, and the outline of 253 may be just barely there.',
+      bad: 'Even 240 and 244 look as white as the background: clouds and snow lose texture. Check the RGB range and try lowering contrast.',
+    },
+    nb10: { title: 'Near black' },
+    nb5: { title: 'Near black' },
+    nb2: { title: 'Near black' },
+
+    'grad-gray': {
+      title: 'Gray gradient', sub: 'smooth, 32 and 16 steps',
+      hint: 'Look at the smooth ramp at the top. The steps at the bottom are drawn on purpose.',
+      good: 'A smooth, neutral ramp. Barely visible steps are acceptable.',
+      bad: 'Sharp vertical bands or pink and green patches in the top half. At the bottom, several neighboring steps merge into one.',
+    },
+    'grad-dark': {
+      title: 'Shadow gradient', sub: '0 to 48',
+      hint: 'Dim the lights and look at the ramp from black to dark gray.',
+      good: 'The gray gets lighter from left to right without colored patches. Thin steps are expected here, especially in the bottom half.',
+      bad: 'Colored patches, abrupt jumps or a wide band on the left that merges with black.',
+    },
+    'grad-rgb': {
+      title: 'Color gradients',
+      hint: 'Follow each band from left to right.',
+      good: 'Each band gets lighter smoothly without changing hue.',
+      bad: 'Sharp steps. Red drifts toward orange, blue toward purple.',
+    },
+    'grad-hue': {
+      title: 'Spectrum',
+      hint: 'Follow the transitions between colors.',
+      good: 'Colors blend into each other smoothly.',
+      bad: 'Hard edges or wide areas of one flat color.',
+    },
+    'color-bars': {
+      title: 'Color bars and skin tones',
+      hint: 'Look at the steps at the bottom, then compare the skin swatches at the top right in the standard mode and in sRGB.',
+      good: 'You can see the edges between the colored steps at the bottom. At the top right there are six distinct skin tones, from light peach to dark brown.',
+      bad: 'The bright steps at the bottom have merged. The skin swatches look noticeably more orange than in sRGB mode: the monitor oversaturates faces.',
+    },
+
+    'pixel-grid': {
+      title: 'Pixel patterns', sub: 'fine lines and checkerboards',
+      hint: 'Look at the checkerboards and lines up close, then step back a couple of paces. The rings at the bottom right shimmer on purpose.',
+      good: 'Checkerboards and lines are crisp and look like flat gray from a distance. The yellow frame is visible on all four sides.',
+      bad: 'Waves or wide bands instead of straight lines in the top row: check the resolution and scaling. Double outlines on the lines: lower sharpness in the menu.',
+    },
+    gamma: {
+      title: 'Gamma', sub: 'target around 2.2',
+      hint: 'Squint and find the sample whose gray center blends into the stripes.',
+      good: 'In the 2.2 sample, the gray center almost disappears into the stripes.',
+      bad: '1.8 blends in (washed-out image) or 2.6 does (shadows too dark). Check the gamma mode in the monitor menu.',
+    },
+    text: {
+      title: 'Text', sub: 'letters and digits from 10 to 24 px',
+      hint: 'Look at the small letters on the dark and the light background.',
+      good: 'From your normal seat, neighboring letters are clearly separate, on white and on dark alike.',
+      bad: 'A second edge or a colored fringe around letters that you can see from your normal seat. Check sharpness in the monitor menu and font smoothing in the system.',
+    },
+
+    motion: {
+      title: 'Motion trails and dropped frames', sub: 'speed with ↑ ↓',
+      hint: 'Follow the block with your eyes on all three backgrounds and switch response time modes in the monitor menu.',
+      good: 'The block moves evenly and its white frame stays recognisable on all three backgrounds. A short soft trail behind it is fine.',
+      bad: 'A blurry copy trails behind the frame: raise the response mode one step. A sharp light or dark fringe around the frame: go back one step.',
+    },
+    'motion-text': {
+      title: 'Moving text', sub: 'readability',
+      hint: 'Follow one line with your eyes. Change the speed with ↑ and ↓.',
+      good: 'At medium speed you can read the line.',
+      bad: 'Letters smear into mush in every response mode.',
+    },
+
+    '0ad-city': {
+      title: 'Chinese city, 0 A.D.',
+      hint: 'Press Z until the mode is “pixel for pixel”. Look at the houses in the center and the black area along the left edge.',
+      good: 'Houses have crisp outlines, the black area has no isolated bright patches.',
+      bad: 'An isolated bright patch near the left edge (check that spot on the black fill). Double or smeared outlines on the roofs.',
+    },
+    '0ad-palace': {
+      title: 'Palace, 0 A.D.',
+      hint: 'Look at the light sand and the dark roof tiles.',
+      good: 'Footprints and texture show in the sand, and details are visible in the shade under the walls.',
+      bad: 'The sand turns into a flat bright patch, the roof tiles merge into black.',
+    },
+    'veloren-valley': {
+      title: 'Valley, Veloren',
+      hint: 'Compare the foliage in the standard mode and in sRGB, if your monitor has it.',
+      good: 'The greens have different shades, the haze is smooth.',
+      bad: 'The greens look uniformly neon, the haze shows steps.',
+    },
+    'veloren-town': {
+      title: 'Town, Veloren',
+      hint: 'Watch the red roofs as you switch picture modes.',
+      good: 'Red and brown roofs are distinguishable in the distance. The snow has white steps and blue shadows; that is how the frame looks.',
+      bad: 'Neighboring red and brown roofs look like the same color. Compare them in the standard mode and in sRGB.',
+    },
+    'tos-room': {
+      title: 'Overgrown room, Tears of Steel',
+      hint: 'Look at the bricks and leaves away from the lamps.',
+      good: 'You can make out the texture of the bricks and leaves in the shadows.',
+      bad: 'To the right of the people the dark bricks merge into one patch with no visible joints. Compare with the Black levels test.',
+    },
+    'tos-harbor': {
+      title: 'City in blue haze, Tears of Steel',
+      hint: 'Look at the sky, then at the roofs in the foreground.',
+      good: 'The sky is smooth, the roofs are detailed.',
+      bad: 'Bands or rings in the sky.',
+    },
+    'tos-skyline': {
+      title: 'Beam over an industrial zone, Tears of Steel',
+      hint: 'Follow the beam as it fades into the haze.',
+      good: 'The beam fades into the haze smoothly, the buildings at the bottom are distinguishable.',
+      bad: 'Steps around the beam, the bottom of the frame merges into a dark patch.',
+    },
+    'tos-scrap': {
+      title: 'Robot scrapyard, Tears of Steel',
+      hint: 'Look at the edges of the metal parts.',
+      good: 'Outlines are crisp, without halos.',
+      bad: 'Light or dark halos around outlines: lower sharpness in the monitor menu.',
+    },
+  },
+
+  credits: {
+    '0ad': 'Wildfire Games (game), PantheraLeo1359531 (screenshot)',
+    veloren: 'Veloren community and team (game), PantheraLeo1359531 (screenshot)',
+    tos: '(CC) Blender Foundation, mango.blender.org',
+  },
+  licDeed: 'en',
+
+  videos: {
+    UXqq0ZvbOnk: { by: 'Blender Studio', what: 'Look at the detail in dark scenes and the motion against the snow.' },
+    WhWc3b3KhnY: { by: 'Blender Studio', what: 'Check whether colors in the fog change smoothly or show bands.' },
+    R6MlUcmOul8: { by: 'Blender Foundation', what: 'Dark scenes with bright light sources and fine detail.' },
+    'aqz-KE-bpKQ': { title: 'Big Buck Bunny, 4K 60 fps', by: 'Blender Foundation', what: '60 frames per second. Follow the motion and look at the fur and grass.' },
+    LXb3EKWsInQ: { by: 'Jacob and Katie Schwarz', what: 'Foliage, birds and saturated greens. On a monitor without HDR, YouTube plays the standard version.' },
+  },
+
+  textTest: {
+    sample: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. 0123456789',
+    size: (n) => `${n} px`,
+    serif: 'Serif, 13 px. Hamburgefonstiv, 1Il|O0 {}[]()',
+    mono: 'Monospace, 13 px. Hamburgefonstiv, 1Il|O0 {}[]()',
+    colored: ['Red on blue', 'Blue on red', 'Green on magenta'],
+    preview: 'Hamburgefonstiv',
+    motionPreview: 'The quick brown fox jumps',
+  },
+
+  ui: {
+    key: (k) => `Key ${k}`,
+    authors: 'Credits',
+    license: 'License',
+    original: 'Original size',
+    loadPlayer: 'Load player',
+    loadPlayerAria: (t) => `Load the YouTube player: ${t}`,
+    iframeTitle: (t) => `${t} on YouTube`,
+    watch: 'Watch on YouTube',
+    fsFail: 'The browser did not switch to full screen. Press F11 (Windows) or ⌃⌘F (macOS).',
+    scale1: 'One page pixel maps to one screen pixel.',
+    scaleInt: 'The pattern is drawn in physical screen pixels.',
+    scaleFrac: 'If fine lines look blurry, reset browser zoom to 100% and check the scaling in your system settings.',
+    sceneNote: (W, H) => `The browser renders this scene at window size, without compression. Size ${W}×${H} px.`,
+    fillMeta: (c) => `Color ${c}. Switch tests with the ← and → keys.`,
+    drawFail: 'The test could not be shown. Reload the page and try again.',
+    sceneDrawing: 'Rendering the scene…',
+    motionMeta: 'The browser counts the frames shown at the top; the number is usually close to the monitor’s refresh rate. If it is much lower, close other tabs and reopen the test.',
+    imgLoading: 'Loading the image…',
+    imgFail: 'The image did not load. Check your connection or open the original via the Source link.',
+    imgMeta: (w, h, W, H, mode, author) => `Frame ${w}×${h}, window ${W}×${H}. Scale “${mode}”; Z changes it. Credits: ${author}.`,
+    good: 'Normal',
+    bad: 'Bad',
+    source: (lic) => `Source, ${lic}`,
+    pos: (i, n) => `${i} of ${n}`,
+    modes: { fit: 'fit', fill: 'fill', '1:1': 'pixel for pixel' },
+    zoomFlash: (m) => `Scale: ${m}`,
+    screen: (w, h) => `Screen about ${w}×${h} px according to the browser`,
+    p3: 'P3 gamut supported',
+    hdr: 'HDR supported',
+    measuring: 'Measuring frame rate…',
+    hz: (n) => `The browser updates the frame about ${n} times per second`,
+    noHz: 'The frame rate could not be measured; the Motion trails test will show it',
+    deepLink: 'Press F to show the test full screen. Esc closes it.',
+  },
+
+  patterns: {
+    blackTitle: 'Black background (0). Find the square with the lowest number you can still see.',
+    whiteTitle: 'White background (255). Find the square with the highest number you can still see.',
+    grayTop: 'Smooth ramp, levels 0–255',
+    gray32: '32 steps',
+    gray16: '16 steps',
+    darkTop: 'Smooth ramp from black to dark gray, levels 0–48',
+    darkBottom: '49 steps. The leftmost is black, each next one is one level lighter',
+    bands: ['Red', 'Green', 'Blue', 'Cyan', 'Magenta', 'Yellow', 'White'],
+    skin: 'Skin tones',
+    gammaTop: 'Step back or squint. Find the sample whose gray center blends into the stripes. Target around 2.2.',
+    gammaBottom: 'At page zoom other than 100%, the stripes blur.',
+    grid: ['Checkerboard 1×1 px', 'Vertical lines, 1 px', 'Horizontal lines, 1 px', 'RGB color columns', 'Checkerboard 2×2 px', 'Concentric rings'],
+  },
+
+  motion: {
+    hz: (n) => `${n} frames per second`,
+    measuring: 'measuring…',
+    step: (v) => `, ${num(v)} px per frame`,
+    line: (hz, speed, step) => `Browser: ${hz}. Speed ${speed} px/s${step} (↑ and ↓).`,
+    pause: 'P pauses.',
+    resume: 'P resumes.',
+    badge: 'Hz',
+    phrase: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs 0123456789. ',
+  },
+};

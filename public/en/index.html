@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Monitor checkup</title>
+  <link rel="canonical" href="https://monitor-checkup.vercel.app/en">
+  <link rel="alternate" hreflang="ru" href="https://monitor-checkup.vercel.app/ru">
+  <link rel="alternate" hreflang="en" href="https://monitor-checkup.vercel.app/en">
+  <link rel="alternate" hreflang="x-default" href="https://monitor-checkup.vercel.app/en">
+  <meta name="description" content="Full-screen tests for checking a monitor: dead pixels, backlight bleed and IPS glow, shadows, color, sharpness, motion and 4K scenes, with notes on what is normal and what is a defect.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#161616">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#tests">Skip to tests</a>
+
+  <header class="hero">
+    <nav class="wrap lang" aria-label="Language"><span aria-current="true">English</span><a href="/ru" hreflang="ru" lang="ru">Русский</a></nav>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Monitor checkup</h1>
+        <p class="intro">Check a monitor before you buy it or when it arrives. Start with the black screen and switch tests with the ← and → keys.</p>
+        <button id="start" class="start" type="button">Open the black screen <kbd>K</kbd></button>
+      </div>
+      <table class="keys" aria-label="Keyboard controls">
+        <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>previous and next test</td></tr>
+        <tr><th><kbd>Esc</kbd></th><td>exit</td></tr>
+        <tr><th><kbd>F</kbd></th><td>full screen</td></tr>
+        <tr><th><kbd>H</kbd></th><td>pin the hint</td></tr>
+        <tr><th><kbd>Z</kbd></th><td>image scale: fit, fill, pixel for pixel</td></tr>
+        <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>speed in motion tests</td></tr>
+      </table>
+    </div>
+
+    <figure class="wedge-block wrap">
+      <div id="wedge" class="wedge" role="img" aria-label="Dark level scale from 0 to 24"></div>
+      <figcaption>
+        <span>Under 0 is pure black, and each next strip is one level lighter. Dim the lights: strips 2–5 usually already differ from black. If even 8 and 10 blend into it, check the settings in step 4 of the checklist.</span>
+        <span id="screen-info" class="screen-info" aria-live="polite"></span>
+      </figcaption>
+    </figure>
+  </header>
+
+  <main id="tests" class="wrap" tabindex="-1">
+    <noscript><p>The tests need JavaScript.</p></noscript>
+  </main>
+
+  <section class="wrap prose" id="defects" aria-labelledby="defects-h">
+    <h2 id="defects-h">Normal or defect</h2>
+    <p>A monitor without defects has nothing to show you, so this table describes what each defect looks like. Some “defects” go away with the right settings, so check those before deciding on a purchase.</p>
+    <table class="defects">
+      <thead>
+        <tr><th scope="col">What to look for</th><th scope="col">What it looks like</th><th scope="col">Normal</th><th scope="col">Reason to haggle or walk away</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Dead or stuck pixel</th><td>A dot in the same place. On white it is black or colored; on black it glows white, red, green or blue.</td><td>No noticeable dots on the fills.</td><td>The dot keeps catching your eye, or there are several. Ask the seller about the return policy before you pay.</td></tr>
+        <tr><th scope="row">IPS glow</th><td>A milky or yellowish glow in the corners of a black screen in the dark. It changes as you move your head and fades as you step back.</td><td>Almost every IPS monitor has it, including gaming Fast IPS panels. It is not a defect.</td><td>From your seat a corner looks washed out and hides detail in dark games even at your usual brightness.</td></tr>
+        <tr><th scope="row">Backlight bleed</th><td>Bright patches along the edge of the screen. You see them head-on, and they do not change as you move your head.</td><td>A faint bright patch at the edge is visible on the black fill, but you do not notice it in films and games at your usual brightness.</td><td>Bright patches that show in dark scenes at normal brightness.</td></tr>
+        <tr><th scope="row">Uniformity</th><td>On the Gray 50% fill: dark corners, blotches, bands or a pink or green tint along one edge.</td><td>Slightly darker corners.</td><td>Clear blotches, bands, “dirty” streaks.</td></tr>
+        <tr><th scope="row">Burn-in (OLED, mostly phones)</th><td>On the Gray 50% and Red fills, the outline of a keyboard, status bar or navigation buttons shows through.</td><td>The fills are even, with no interface silhouettes.</td><td>Silhouettes are visible at your usual brightness.</td></tr>
+        <tr><th scope="row">Shadows and highlights</th><td>Dark or light squares blend together on the level scales.</td><td>In a dim room you can see the outline of dark squares from about 2–5, and on white up to about 250–253.</td><td>After checking the RGB range, gamma and contrast, the folds of dark clothes or the texture of snow still disappear in a familiar scene.</td></tr>
+        <tr><th scope="row">Motion trails</th><td>A blurry copy trails behind the white frame of the moving block, or a sharp light or dark fringe appears around it.</td><td>A short soft trail in at least one response mode.</td><td>A long trail in every mode.</td></tr>
+        <tr><th scope="row">Refresh rate</th><td>The refresh rate in the monitor menu and the frame count at the top of the Motion trails test.</td><td>The monitor menu shows the refresh rate you picked in the system. The browser’s frame count is usually close to it.</td><td>With a cable and graphics card that support the mode, the monitor loses signal or goes blank at the chosen refresh rate.</td></tr>
+        <tr><th scope="row">Flicker</th><td>Brightness pulses quickly on a still gray background. A phone camera sometimes shows rolling bands, but they depend on shutter speed and room lighting.</td><td>At your usual brightness the background looks even to the eye.</td><td>You notice flicker from your seat even with motion blur reduction (MBR) turned off.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="wrap prose" id="howto" aria-labelledby="howto-h">
+    <h2 id="howto-h">Checklist</h2>
+    <ol>
+      <li>In the system settings, choose the monitor’s native resolution and highest refresh rate. If the refresh rate you need is missing, connect the monitor over DisplayPort. Reset browser zoom to 100%: <kbd>Ctrl</kbd> + <kbd>0</kbd> or <kbd>⌘</kbd> + <kbd>0</kbd>. Let the monitor warm up for 10–15 minutes.</li>
+      <li>Open the white, black and color fills. From 30–40 cm away, look for a dot that stands out in the same place on several colors. Make sure it is not a speck of dust on the screen.</li>
+      <li>Dim the lights and open the black screen at your usual brightness. Lean a little to the side. IPS glow in the corners changes with the viewing angle; backlight bleed stays in the same place at the edge. Check whether the patch is visible from your seat in a dark scene.</li>
+      <li>Open Black levels. If many squares blend into the background, check that the graphics card and the monitor use the same RGB range (full or limited). Then check gamma and shadow boost. In the menu, that setting may be called Black Stabilizer, Black eQualizer or Shadow Boost.</li>
+      <li>If the monitor menu has an sRGB mode, open a scene with faces or foliage and switch between the standard mode and sRGB. Watch how skin tones and the saturation of the leaves change.</li>
+      <li>Open Pixel patterns and Text. If straight lines look wavy or letters are blurry, check the resolution and browser zoom. If letters have a bright outline, lower sharpness in the monitor menu.</li>
+      <li>Open Motion trails and dropped frames. Check in the monitor menu that it runs at the refresh rate you picked in the system. The frame count at the top of the test is usually close to it. Switch response time modes in the monitor menu (Response Time or Overdrive) and pick the one where the trail behind the block is least visible on all three backgrounds.</li>
+      <li>For a used monitor, open Gray 50% and look for darker areas. Lower the brightness and check whether flicker appears. Try the buttons and every port, and listen for a whining power supply.</li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="video" aria-labelledby="video-h">
+    <div class="row-head">
+      <h2 id="video-h">Video</h2>
+      <p>Blender films and nature footage in 4K. Press Load player and choose the quality in the YouTube settings. If the player does not open, press Watch on YouTube.</p>
+    </div>
+    <div id="video-list" class="video-list"></div>
+  </section>
+
+  <footer class="wrap foot">
+    <h2>Sources</h2>
+    <p>The game screenshots and film frames come from Wikimedia Commons under free licenses. The tests use versions 1920 and 2560 pixels wide, both saved as lossless WebP.</p>
+    <ul id="credits-list" class="credits"></ul>
+    <p>The test patterns and the Nebula scene are drawn by this site’s code. The Golos Text font is distributed under the SIL Open Font License.</p>
+    <p>This site has no sign-up, analytics or cookies. The page does not contact YouTube until you press Load player.</p>
+    <p><a href="https://github.com/AmadeusTwi/monitor-checkup">Source code on GitHub</a></p>
+  </footer>
+
+  <div id="stage" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hud-title">
+    <div id="stage-content"></div>
+    <div id="hud">
+      <div class="hud-card">
+        <p class="hud-pos" id="hud-pos"></p>
+        <h2 id="hud-title"></h2>
+        <p id="hud-hint"></p>
+        <p id="hud-good" class="hud-verdict" hidden></p>
+        <p id="hud-bad" class="hud-verdict" hidden></p>
+        <p id="hud-meta"></p>
+        <p id="hud-msg" role="status" aria-live="polite" hidden></p>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-prev" type="button" aria-label="Previous test">‹</button>
+        <button id="btn-next" type="button" aria-label="Next test">›</button>
+        <button id="btn-zoom" type="button" aria-label="Change image scale (Z)" hidden>Scale</button>
+        <button id="btn-fs" type="button" aria-label="Toggle full screen (F)">⛶</button>
+        <button id="btn-close" type="button" aria-label="Close (Esc)">✕</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

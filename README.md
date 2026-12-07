@@ -1,45 +1,72 @@
-# Проверка монитора
+# Monitor checkup
 
-Сайт: https://monitor-test-ru.vercel.app
+Site: https://monitor-checkup.vercel.app ([English](https://monitor-checkup.vercel.app/en), [Русский](https://monitor-checkup.vercel.app/ru))
 
-Статический сайт без сборки, аналитики и cookies для проверки монитора: заливки, тени, градиенты,
-чёткость, гамма, движение, сцена «Туманность» (рисуется кодом в разрешении экрана), скриншоты игр
-из кадров 8K и кадры фильма Tears of Steel.
+Full-screen tests for checking a monitor before you buy it or when it arrives: dead and stuck pixels,
+backlight bleed and IPS glow, shadow and highlight detail, gradients and color, gamma, sharpness, motion
+trails, game screenshots captured at 8K and frames from the film Tears of Steel. Every test says what a
+normal panel looks like and what a defect looks like, so you can judge the result even on a good monitor.
 
-- `public/` публикуется целиком: `index.html`, `styles.css`, `js/*.js`, `img/`, `fonts/`.
-- `vercel.json` задаёт каталог публикации и заголовки безопасности. CSP разрешает только iframe youtube-nocookie.com.
+A static site with no build step, sign-up, analytics or cookies.
 
-Локально подойдёт любой статический сервер из `public/`, например `npx serve public`.
+## Structure
 
-## Изображения
+- `public/` is published as is.
+  - `en/index.html` and `ru/index.html` are the two language versions of the page.
+  - `index.html` is a fallback for the root. On Vercel, `/` redirects to `/ru` when the browser's first
+    language is Russian and to `/en` otherwise (see `vercel.json`).
+  - `js/app.js` is the test registry and the full-screen viewer; `js/patterns.js`, `js/motion.js` and
+    `js/scenes.js` draw the tests.
+  - `js/strings/en.js` and `js/strings/ru.js` hold every piece of text used by the scripts. Both files
+    have the same keys.
+- `vercel.json` sets the output directory, redirects and security headers. The CSP allows only
+  youtube-nocookie.com iframes.
 
-Оригиналы с Wikimedia Commons уменьшены в Pillow и сохранены в WebP без потерь (проверено попиксельно):
+To run it locally, serve `public/` with any static server, for example `npx serve public`, and open
+`/en` or `/ru`.
 
-- скриншоты 7680×4320 усреднением блоков ровно в 3 раза (`*-1440.webp`, 2560×1440) и в 4 раза (`*-1080.webp`, 1920×1080);
-- кадры фильма 3840×1600 фильтром Lanczos в 1,5 раза (2560×1067) и усреднением в 2 раза (1920×800).
+## Images
 
-Сайт выбирает версию по ширине экрана в физических пикселях: от 2400 и выше берётся `-1440`, иначе `-1080`.
-`img/thumb/*.jpg` содержит превью шириной 720 px на тех же условиях.
+The originals from Wikimedia Commons were downscaled with Pillow and saved as lossless WebP
+(verified pixel for pixel):
 
-| Файл | Произведение | Авторы | Лицензия | Оригинал на Commons |
+- 7680×4320 screenshots, averaged in blocks of exactly 3 (`*-1440.webp`, 2560×1440) and 4 (`*-1080.webp`, 1920×1080);
+- 3840×1600 film frames, Lanczos by 1.5 (2560×1067) and averaged by 2 (1920×800).
+
+The site picks a version by screen width in physical pixels: 2400 or wider gets `-1440`, otherwise `-1080`.
+`img/thumb/*.jpg` holds 720 px wide previews under the same terms.
+
+| File | Work | Authors | License | Original on Commons |
 |---|---|---|---|---|
-| `0ad-city` | игра 0 A.D. | Wildfire Games (игра), PantheraLeo1359531 (скриншот) | CC BY-SA 3.0 | 0 A.D. Alpha 26 Screenshot 2022.10.04 - 12.00.28.34, Han-Stadt.png |
-| `0ad-palace` | игра 0 A.D. | Wildfire Games (игра), PantheraLeo1359531 (скриншот) | CC BY-SA 3.0 | 0 A.D. Alpha 26 Screenshot 2022.10.04 - 12.01.57.80, kaiserliches Ministerium.png |
-| `veloren-valley` | игра Veloren | сообщество и команда Veloren (игра), PantheraLeo1359531 (скриншот) | GPLv3 | Veloren Screenshot 2023.02.09 - 16.11.00.50.png |
-| `veloren-town` | игра Veloren | сообщество и команда Veloren (игра), PantheraLeo1359531 (скриншот) | GPLv3 | Veloren Screenshot 2023.02.09 - 16.12.11.63.png |
-| `tos-room` | фильм Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 04 2b.jpg |
-| `tos-harbor` | фильм Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 03 1a.jpg |
-| `tos-skyline` | фильм Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 00 1c.jpg |
-| `tos-scrap` | фильм Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 09 1a.jpg |
+| `0ad-city` | game 0 A.D. | Wildfire Games (game), PantheraLeo1359531 (screenshot) | CC BY-SA 3.0 | 0 A.D. Alpha 26 Screenshot 2022.10.04 - 12.00.28.34, Han-Stadt.png |
+| `0ad-palace` | game 0 A.D. | Wildfire Games (game), PantheraLeo1359531 (screenshot) | CC BY-SA 3.0 | 0 A.D. Alpha 26 Screenshot 2022.10.04 - 12.01.57.80, kaiserliches Ministerium.png |
+| `veloren-valley` | game Veloren | Veloren community and team (game), PantheraLeo1359531 (screenshot) | GPLv3 | Veloren Screenshot 2023.02.09 - 16.11.00.50.png |
+| `veloren-town` | game Veloren | Veloren community and team (game), PantheraLeo1359531 (screenshot) | GPLv3 | Veloren Screenshot 2023.02.09 - 16.12.11.63.png |
+| `tos-room` | film Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 04 2b.jpg |
+| `tos-harbor` | film Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 03 1a.jpg |
+| `tos-skyline` | film Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 00 1c.jpg |
+| `tos-scrap` | film Tears of Steel | (CC) Blender Foundation, mango.blender.org | CC BY 3.0 | Tears of Steel frame 09 1a.jpg |
 
-Уменьшенные версии распространяются на условиях лицензии оригинала.
+The downscaled versions are distributed under the license of the original.
 
-## Шрифт
+## Font
 
-Golos Text (`public/fonts/`, подмножества кириллицы и латиницы) распространяется по SIL Open Font License 1.1,
-текст лицензии лежит в `public/fonts/OFL.txt`.
+Golos Text (`public/fonts/`, Cyrillic and Latin subsets) is distributed under the SIL Open Font License 1.1.
+The license text is in `public/fonts/OFL.txt`.
 
-## Лицензия
+## License
 
-Код сайта (HTML, CSS, JavaScript) распространяется по лицензии MIT, см. `LICENSE`.
-Изображения и шрифт распространяются на условиях своих лицензий, перечисленных выше.
+The site code (HTML, CSS, JavaScript) is released under the MIT license, see `LICENSE`.
+Images and the font are distributed under their own licenses listed above.
+
+---
+
+## По-русски
+
+Полноэкранные тесты для проверки монитора перед покупкой или после доставки: битые пиксели, засветы и
+свечение IPS, тени и света, градиенты и цвет, гамма, чёткость, шлейфы, скриншоты игр из кадров 8K и
+кадры фильма Tears of Steel. У каждого теста есть описание нормы и дефекта, поэтому результат можно
+оценить даже на исправном мониторе. Русская версия: https://monitor-checkup.vercel.app/ru.
+
+Тексты для скриптов лежат в `public/js/strings/ru.js`, разметка страницы в `public/ru/index.html`.
+Код распространяется по лицензии MIT, изображения и шрифт по своим лицензиям из таблицы выше.

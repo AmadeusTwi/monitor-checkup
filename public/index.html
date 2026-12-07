@@ -1,121 +1,20 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Проверка монитора</title>
-  <meta name="description" content="Полноэкранные тесты для проверки монитора: битые пиксели, засветы и IPS glow, тени, цвет, чёткость, движение и 4K-сцены.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor checkup</title>
+  <link rel="alternate" hreflang="ru" href="https://monitor-checkup.vercel.app/ru">
+  <link rel="alternate" hreflang="en" href="https://monitor-checkup.vercel.app/en">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#161616">
-  <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="js/app.js"></script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/js/lang-redirect.js"></script>
 </head>
 <body>
-  <a class="skip" href="#tests">К тестам</a>
-
-  <header class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <h1>Проверка монитора</h1>
-        <p class="intro">Проверьте монитор перед покупкой или после доставки. Начните с чёрного экрана и переключайте тесты стрелками ← и →.</p>
-        <button id="start" class="start" type="button">Открыть чёрный экран <kbd>K</kbd></button>
-      </div>
-      <table class="keys" aria-label="Управление с клавиатуры">
-        <tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>предыдущий и следующий тест</td></tr>
-        <tr><th><kbd>Esc</kbd></th><td>выход</td></tr>
-        <tr><th><kbd>F</kbd></th><td>полный экран</td></tr>
-        <tr><th><kbd>H</kbd></th><td>закрепить подсказку</td></tr>
-        <tr><th><kbd>Z</kbd></th><td>масштаб картинки: вписать, заполнить, пиксель в пиксель</td></tr>
-        <tr><th><kbd>↑</kbd> <kbd>↓</kbd></th><td>скорость в тестах движения</td></tr>
-      </table>
-    </div>
-
-    <figure class="wedge-block wrap">
-      <div id="wedge" class="wedge" role="img" aria-label="Шкала тёмных уровней от 0 до 24"></div>
-      <figcaption>
-        <span>Под цифрой 0 чистый чёрный, каждая следующая полоска на один уровень светлее. Приглушите свет: полоски 2–5 обычно уже отличаются от чёрного. Если даже 8 и 10 сливаются с ним, проверьте настройки по пункту 4 в порядке проверки.</span>
-        <span id="screen-info" class="screen-info" aria-live="polite"></span>
-      </figcaption>
-    </figure>
-  </header>
-
-  <main id="tests" class="wrap" tabindex="-1">
-    <noscript><p>Для тестов нужен JavaScript.</p></noscript>
+  <main class="wrap lang-pick">
+    <h1>Monitor checkup</h1>
+    <p><a href="/en" hreflang="en">English</a> <a href="/ru" hreflang="ru" lang="ru">Русский</a></p>
   </main>
-
-  <section class="wrap prose" id="defects" aria-labelledby="defects-h">
-    <h2 id="defects-h">Как отличить норму от дефекта</h2>
-    <p>На исправном мониторе дефект не на чем увидеть, поэтому ниже описано, как он выглядит. Часть «дефектов» исправляется настройками, проверьте их до решения о покупке.</p>
-    <table class="defects">
-      <thead>
-        <tr><th scope="col">Что ищем</th><th scope="col">Как выглядит</th><th scope="col">Норма</th><th scope="col">Повод торговаться или отказаться</th></tr>
-      </thead>
-      <tbody>
-        <tr><th scope="row">Битый или застрявший пиксель</th><td>Точка на одном и том же месте. На белом она чёрная или цветная, на чёрном светится белым, красным, зелёным или синим.</td><td>На заливках нет заметных точек.</td><td>Точка постоянно попадается на глаза или точек несколько. До оплаты уточните у продавца условия обмена.</td></tr>
-        <tr><th scope="row">Свечение IPS (IPS glow)</th><td>Молочное или желтоватое свечение в углах чёрного экрана в темноте. Меняется, когда двигаете головой, слабеет, если отойти.</td><td>Есть почти у всех IPS-мониторов, включая игровые Fast IPS, и браком не считается.</td><td>С вашего места угол кажется белёсым и мешает видеть детали в тёмной игре даже на привычной яркости.</td></tr>
-        <tr><th scope="row">Засвет</th><td>Светлые пятна вдоль кромки экрана. Видны при взгляде прямо и не меняются при движении головы.</td><td>На чёрной заливке у края едва видно светлое пятно, а в фильмах и играх на привычной яркости вы его не замечаете.</td><td>Яркие пятна, заметные в тёмной сцене при обычной яркости.</td></tr>
-        <tr><th scope="row">Неравномерность</th><td>На заливке «Серый 50 %» тёмные углы, пятна, полосы или розовый и зелёный оттенок у одного края.</td><td>Лёгкое затемнение углов.</td><td>Отчётливые пятна, полосы, «грязные» разводы.</td></tr>
-        <tr><th scope="row">Выгорание (OLED, в основном телефоны)</th><td>На заливках «Серый 50 %» и «Красный» проступают контуры клавиатуры, строки состояния или кнопок навигации.</td><td>Заливки ровные, без силуэтов интерфейса.</td><td>Силуэты видны на привычной яркости.</td></tr>
-        <tr><th scope="row">Тени и света</th><td>На шкалах уровней сливаются тёмные или светлые квадраты.</td><td>В полумраке видны контуры тёмных квадратов примерно с 2–5, на белом фоне примерно до 250–253.</td><td>После проверки диапазона RGB, гаммы и контраста в знакомой сцене всё ещё пропадают складки тёмной одежды или фактура снега.</td></tr>
-        <tr><th scope="row">Шлейфы</th><td>За белой рамкой движущегося блока тянется размытая копия или появляется резкая светлая или тёмная каёмка.</td><td>Короткий мягкий след хотя бы в одном режиме отклика.</td><td>Длинный след во всех режимах.</td></tr>
-        <tr><th scope="row">Частота</th><td>Частота в меню монитора и число кадров вверху теста «Шлейфы и пропуски кадров».</td><td>В меню монитора указана частота, выбранная в системе. Число кадров в браузере обычно близко к ней.</td><td>С кабелем и видеокартой, которые поддерживают нужный режим, монитор теряет сигнал или гаснет на выбранной частоте.</td></tr>
-        <tr><th scope="row">Мерцание</th><td>На неподвижном сером фоне яркость быстро колеблется. Камера телефона иногда показывает бегущие полосы, но их вид зависит от выдержки и света в комнате.</td><td>На привычной яркости фон на глаз ровный.</td><td>Вы замечаете мерцание со своего места даже с выключенным режимом уменьшения размытия (MBR).</td></tr>
-      </tbody>
-    </table>
-  </section>
-
-  <section class="wrap prose" id="howto" aria-labelledby="howto-h">
-    <h2 id="howto-h">Порядок проверки</h2>
-    <ol>
-      <li>Выберите в настройках системы родное разрешение и максимальную частоту монитора. Если нужной частоты нет в списке, подключите монитор через DisplayPort. Сбросьте масштаб браузера до 100 %: <kbd>Ctrl</kbd> + <kbd>0</kbd> или <kbd>⌘</kbd> + <kbd>0</kbd>. Дайте монитору прогреться 10–15 минут.</li>
-      <li>Откройте белую, чёрную и цветные заливки. С расстояния 30–40 см ищите точку, которая выделяется на нескольких цветах в одном и том же месте. Убедитесь, что это не пылинка на поверхности экрана.</li>
-      <li>Приглушите свет и откройте чёрный экран на привычной яркости. Слегка отклонитесь в сторону. Свечение в углах IPS-экрана (IPS glow) меняется с углом обзора, засвет остаётся на том же месте у края. Посмотрите, заметно ли пятно с вашего места в тёмной сцене.</li>
-      <li>Откройте «Уровни чёрного». Если многие квадраты слились с фоном, проверьте, совпадает ли диапазон RGB у видеокарты и монитора (полный или ограниченный). Затем проверьте гамму и осветление теней. В меню эта функция может называться Black Stabilizer, Black eQualizer или Shadow Boost.</li>
-      <li>Если в меню монитора есть режим sRGB, откройте сцену с лицами или зеленью и переключитесь между обычным режимом и sRGB. Посмотрите, как меняются оттенки кожи и насыщенность листвы.</li>
-      <li>Откройте «Пиксельные узоры» и «Текст». Если прямые линии выглядят волнистыми или буквы размыты, проверьте разрешение и масштаб браузера. Если вокруг букв видна светлая обводка, уменьшите резкость в меню монитора.</li>
-      <li>Откройте «Шлейфы и пропуски кадров». Убедитесь в меню монитора, что он работает на частоте, выбранной в системе. Число кадров вверху теста обычно близко к ней. Переключите в меню монитора режимы отклика (Response Time или Overdrive) и выберите тот, при котором след за блоком меньше всего заметен на всех трёх фонах.</li>
-      <li>У подержанного монитора откройте «Серый 50 %» и поищите более тёмные участки. Уменьшите яркость и посмотрите, не появляется ли мерцание. Проверьте кнопки и все разъёмы, послушайте, не пищит ли блок питания.</li>
-    </ol>
-  </section>
-
-  <section class="wrap" id="video" aria-labelledby="video-h">
-    <div class="row-head">
-      <h2 id="video-h">Видео</h2>
-      <p>Фильмы Blender и съёмки природы в 4K. Нажмите «Загрузить плеер» и выберите качество в настройках YouTube. Если плеер не открылся, нажмите «Смотреть на YouTube».</p>
-    </div>
-    <div id="video-list" class="video-list"></div>
-  </section>
-
-  <footer class="wrap foot">
-    <h2>Источники</h2>
-    <p>Скриншоты игр и кадры фильма взяты с Wikimedia Commons под свободными лицензиями. Для тестов подготовлены версии шириной 1920 и 2560 пикселей, обе сохранены в WebP без потерь.</p>
-    <ul id="credits-list" class="credits"></ul>
-    <p>Тестовые узоры и «Туманность» рисуются кодом этого сайта. Шрифт Golos Text распространяется по лицензии SIL Open Font License.</p>
-    <p>На сайте нет регистрации, аналитики и cookies. Пока вы не нажмёте «Загрузить плеер», страница не обращается к YouTube.</p>
-  </footer>
-
-  <div id="stage" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="hud-title">
-    <div id="stage-content"></div>
-    <div id="hud">
-      <div class="hud-card">
-        <p class="hud-pos" id="hud-pos"></p>
-        <h2 id="hud-title"></h2>
-        <p id="hud-hint"></p>
-        <p id="hud-good" class="hud-verdict" hidden></p>
-        <p id="hud-bad" class="hud-verdict" hidden></p>
-        <p id="hud-meta"></p>
-        <p id="hud-msg" role="status" aria-live="polite" hidden></p>
-      </div>
-      <div class="hud-controls">
-        <button id="btn-prev" type="button" aria-label="Предыдущий тест">‹</button>
-        <button id="btn-next" type="button" aria-label="Следующий тест">›</button>
-        <button id="btn-zoom" type="button" aria-label="Сменить масштаб картинки (Z)" hidden>Масштаб</button>
-        <button id="btn-fs" type="button" aria-label="Включить или выключить полный экран (F)">⛶</button>
-        <button id="btn-close" type="button" aria-label="Закрыть (Esc)">✕</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>

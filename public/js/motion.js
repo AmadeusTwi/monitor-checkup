@@ -1,3 +1,5 @@
+import { S } from './i18n.js';
+
 // Тесты движения: шлейфы/овердрайв, пропуски кадров, читаемость текста в движении.
 
 export const SPEEDS = [240, 480, 720, 960, 1200, 1440, 1920]; // CSS-пикселей в секунду
@@ -48,7 +50,7 @@ export function createMotion(canvas, mode, state) {
     for (let i = 0; i < 6; i++) ctx.fillRect(ox + Math.round(60 * k) + i * 8, oy + Math.round(40 * k), 2, Math.round(30 * k));
     ctx.font = `600 ${Math.round(22 * k)}px "Golos Text", system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
-    ctx.fillText('Гц', ox + Math.round(110 * k), oy + Math.round(56 * k));
+    ctx.fillText(S.motion.badge, ox + Math.round(110 * k), oy + Math.round(56 * k));
   }
 
   function drawFrameStrip(y, h, W) {
@@ -67,10 +69,10 @@ export function createMotion(canvas, mode, state) {
   function headerLines(W, k, dpr) {
     const speed = SPEEDS[state.speedIdx];
     const pxPerFrame = shownHz ? (speed * dpr) / shownHz : 0;
-    const hz = shownHz ? `${Math.round(shownHz)} кадров в секунду` : 'идёт замер…';
-    const step = shownHz ? `, сдвиг ${pxPerFrame.toFixed(1).replace('.', ',')} пикс. за кадр` : '';
-    const a = `Браузер: ${hz}. Скорость ${speed} пикс./с${step} (↑ и ↓).`;
-    const b = paused ? 'P продолжает движение.' : 'P ставит на паузу.';
+    const hz = shownHz ? S.motion.hz(Math.round(shownHz)) : S.motion.measuring;
+    const step = shownHz ? S.motion.step(pxPerFrame) : '';
+    const a = S.motion.line(hz, speed, step);
+    const b = paused ? S.motion.resume : S.motion.pause;
     ctx.font = `500 ${Math.round(15 * k)}px "Golos Text", system-ui, sans-serif`;
     const maxW = W - 24 * k;
     const lines = [];
@@ -118,7 +120,7 @@ export function createMotion(canvas, mode, state) {
     header(W, k, lines);
   }
 
-  const phrase = 'Съешь же ещё этих мягких французских булок, да выпей чаю. The quick brown fox jumps over the lazy dog 0123456789. ';
+  const phrase = S.motion.phrase;
 
   function drawText(W, H, dpr, k) {
     const lines = headerLines(W, k, dpr);

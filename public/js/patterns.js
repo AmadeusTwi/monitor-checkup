@@ -1,3 +1,5 @@
+import { S } from './i18n.js';
+
 // Статичные тестовые узоры. Все функции рисуют в координатах физических пикселей (W×H).
 
 const rgb = (r, g = r, b = r) => `rgb(${r},${g},${b})`;
@@ -89,7 +91,7 @@ export function blackLevels(ctx, W, H) {
     ctx.fillRect(x, y, cell, cell);
     label(ctx, String(v), x + cell / 2, y + cell + Math.round(6 * k), 14 * k, '#3a3a3a', 'center');
   });
-  levelsTitle(ctx, 'Фон чёрный (0). Найдите квадрат с наименьшим числом, который ещё виден.', W, y0, k, '#3a3a3a');
+  levelsTitle(ctx, S.patterns.blackTitle, W, y0, k, '#3a3a3a');
 }
 
 export function whiteLevels(ctx, W, H) {
@@ -114,7 +116,7 @@ export function whiteLevels(ctx, W, H) {
     ctx.fillRect(x, y, cell, cell);
     label(ctx, String(v), x + cell / 2, y + cell + Math.round(6 * k), 14 * k, '#b0b0b0', 'center');
   });
-  levelsTitle(ctx, 'Фон белый (255). Найдите квадрат с наибольшим числом, который ещё виден.', W, y0, k, '#b0b0b0');
+  levelsTitle(ctx, S.patterns.whiteTitle, W, y0, k, '#b0b0b0');
 }
 
 // --- Градиенты ------------------------------------------------------------
@@ -140,9 +142,9 @@ export function gradGray(ctx, W, H) {
   hRamp(ctx, 0, 0, W, h * 2, [0, 0, 0], [255, 255, 255]);
   hRamp(ctx, 0, h * 2, W, h, [0, 0, 0], [255, 255, 255], 32);
   hRamp(ctx, 0, h * 3, W, H - h * 3, [0, 0, 0], [255, 255, 255], 16);
-  label(ctx, 'Плавный переход, уровни 0–255', 16 * k, 16 * k, 15 * k, '#888');
-  label(ctx, '32 ступени', 16 * k, h * 2 + 16 * k, 15 * k, '#888');
-  label(ctx, '16 ступеней', 16 * k, h * 3 + 16 * k, 15 * k, '#888');
+  label(ctx, S.patterns.grayTop, 16 * k, 16 * k, 15 * k, '#888');
+  label(ctx, S.patterns.gray32, 16 * k, h * 2 + 16 * k, 15 * k, '#888');
+  label(ctx, S.patterns.gray16, 16 * k, h * 3 + 16 * k, 15 * k, '#888');
 }
 
 export function gradDark(ctx, W, H) {
@@ -151,21 +153,15 @@ export function gradDark(ctx, W, H) {
   hRamp(ctx, 0, 0, W, h, [0, 0, 0], [48, 48, 48]);
   hRamp(ctx, 0, h, W, H - h, [0, 0, 0], [48, 48, 48], 49);
   if (bare) return;
-  wrapLabel(ctx, 'Плавный переход от чёрного к тёмно-серому, уровни 0–48', 16 * k, 16 * k, 15 * k, '#555', W - 32 * k);
-  wrapLabel(ctx, '49 ступеней. Крайняя слева чёрная, каждая следующая на один уровень светлее', 16 * k, h + 16 * k, 15 * k, '#555', W - 32 * k);
+  wrapLabel(ctx, S.patterns.darkTop, 16 * k, 16 * k, 15 * k, '#555', W - 32 * k);
+  wrapLabel(ctx, S.patterns.darkBottom, 16 * k, h + 16 * k, 15 * k, '#555', W - 32 * k);
 }
 
 export function gradRGB(ctx, W, H) {
   const k = ui(W, H);
   const bands = [
-    ['Красный', [255, 0, 0]],
-    ['Зелёный', [0, 255, 0]],
-    ['Синий', [0, 0, 255]],
-    ['Голубой', [0, 255, 255]],
-    ['Пурпурный', [255, 0, 255]],
-    ['Жёлтый', [255, 255, 0]],
-    ['Белый', [255, 255, 255]],
-  ];
+    [255, 0, 0], [0, 255, 0], [0, 0, 255], [0, 255, 255], [255, 0, 255], [255, 255, 0], [255, 255, 255],
+  ].map((c, i) => [S.patterns.bands[i], c]);
   const h = Math.floor(H / bands.length);
   bands.forEach(([name, c], i) => {
     const y = i * h;
@@ -241,7 +237,7 @@ export function colorBars(ctx, W, H) {
     ctx.fillStyle = rgb(c[0], c[1], c[2]);
     ctx.fillRect(Math.round(W - (skins.length - i) * (s + 8 * k) - 16 * k), Math.round(16 * k), s, s);
   });
-  label(ctx, 'Тона кожи', W - 16 * k, 16 * k + s + 6 * k, 13 * k, '#444', 'right');
+  label(ctx, S.patterns.skin, W - 16 * k, 16 * k + s + 6 * k, 13 * k, '#444', 'right');
 }
 
 // --- Гамма ----------------------------------------------------------------
@@ -263,8 +259,8 @@ export function gamma(ctx, W, H) {
   const gammas = [1.8, 2.0, 2.2, 2.4, 2.6];
   const even = (v) => Math.round(v) & ~1; // чётные координаты, чтобы фаза полос совпала с фоном
   const pad = Math.round(40 * k);
-  const top = 'Отойдите или прищурьтесь. Найдите образец, где серый центр сливается с полосками. Ориентир около 2,2.';
-  const bottom = 'При масштабе страницы не 100 % полоски размываются.';
+  const top = S.patterns.gammaTop;
+  const bottom = S.patterns.gammaBottom;
   const plate = (x, y, pw, ph, v) => {
     // Плашка: по краям — полосатый образец, в центре — сплошной серый.
     // y чётный, поэтому строка j плашки совпадает по фазе с фоном.
@@ -283,7 +279,7 @@ export function gamma(ctx, W, H) {
     ctx.fillRect(x + inset, y + inset, pw - inset * 2, ph - inset * 2);
   };
   const value = (g) => Math.round(255 * Math.pow(0.5, 1 / g));
-  const name = (g) => `γ ${g.toFixed(1).replace('.', ',')}`;
+  const name = (g) => `γ ${S.num(g)}`;
 
   if (portrait(W, H)) {
     // Вертикальный экран: плашки столбиком, подписи справа.
@@ -374,7 +370,7 @@ export function pixelGrid(ctx, W, H) {
   ctx.fillStyle = '#ff0';
   ctx.fillRect(0, 0, W, 1); ctx.fillRect(0, H - 1, W, 1);
   ctx.fillRect(0, 0, 1, H); ctx.fillRect(W - 1, 0, 1, H);
-  const names = ['Клетки 1×1 пикс.', 'Вертикальные линии, 1 пикс.', 'Горизонтальные линии, 1 пикс.', 'Цветные столбцы RGB', 'Клетки 2×2 пикс.', 'Концентрические кольца'];
+  const names = S.patterns.grid;
   names.forEach((n, i) => {
     const x = (i % cols) * tw + 10 * k;
     const y = Math.floor(i / cols) * th + 10 * k;

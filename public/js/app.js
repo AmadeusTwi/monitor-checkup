@@ -1,48 +1,23 @@
+import { S } from './i18n.js';
 import * as P from './patterns.js';
 import { sceneSpace } from './scenes.js';
 import { createMotion, measureRefresh } from './motion.js';
 
 // ---------------------------------------------------------------------------
-// Реестр тестов
+// Реестр тестов. Здесь только устройство тестов; тексты лежат в strings/<язык>.js.
 
-const GROUPS = [
-  { id: 'fills', title: 'Заливки', lead: 'Битые и застрявшие пиксели, ровность подсветки, оттенок у краёв.' },
-  { id: 'shadows', title: 'Тени и засветы', lead: 'Свечение в углах IPS-экрана, засветы по краям, детали на тёмном и светлом фоне.' },
-  { id: 'color', title: 'Градиенты и цвет', lead: 'Полосы на плавных переходах, нейтральность серого, насыщенность и режим sRGB.' },
-  { id: 'sharp', title: 'Чёткость', lead: 'Пиксельные узоры, гамма и текст. Проверяйте при масштабе 100 %.' },
-  { id: 'motion', title: 'Движение', lead: 'Шлейфы за движущимися объектами, читаемость текста и частота кадров в браузере.' },
-  { id: 'images', title: 'Сцены', lead: 'Скриншоты игр, снятые в 8K, и кадры фильма Tears of Steel в 4K. Под ваш экран подбирается версия шириной 2560 или 1920 пикселей.' },
-];
-
-// Подсказки: hint говорит, что сделать; good и bad описывают норму и дефект,
-// чтобы их можно было узнать даже на исправном мониторе.
-const FILL = {
-  color: {
-    hint: 'Ищите точки другого цвета. Переключите заливку и проверьте то же место.',
-    good: 'Ровный цвет по всему экрану.',
-    bad: 'Точка на одном и том же месте. На белом она чёрная или цветная, на чёрном светится белым, красным, зелёным или синим. Сменив заливку, проверьте то же место.',
-  },
-  gray: {
-    hint: 'Сравните центр, углы и края.',
-    good: 'Ровный серый. Лёгкое затемнение углов есть почти у всех мониторов.',
-    bad: 'Заметные пятна, полосы, «грязные» разводы, розовый или зелёный оттенок у одного края. На OLED проступают контуры клавиатуры или строки состояния.',
-  },
-  nearBlack: {
-    hint: 'Приглушите свет и сравните с чёрной заливкой (клавиша K).',
-    good: 'Ровный тёмно-серый. Самый тёмный вариант (RGB 5) на IPS может почти не отличаться от чёрного, это нормально.',
-    bad: 'Светлое пятно у края, которое не сдвигается, когда вы отклоняетесь, и заметно в тёмной сцене на привычной яркости.',
-  },
-};
+const GROUP_IDS = ['fills', 'shadows', 'color', 'sharp', 'motion', 'images'];
+const GROUPS = GROUP_IDS.map((id) => ({ id, title: S.groups[id][0], lead: S.groups[id][1] }));
 
 const LIC = {
-  'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/deed.ru',
-  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/deed.ru',
+  'CC BY-SA 3.0': `https://creativecommons.org/licenses/by-sa/3.0/deed.${S.licDeed}`,
+  'CC BY 3.0': `https://creativecommons.org/licenses/by/3.0/deed.${S.licDeed}`,
   GPLv3: 'https://www.gnu.org/licenses/gpl-3.0.html',
 };
 
-const CREDIT_0AD = { author: 'Wildfire Games (игра), PantheraLeo1359531 (скриншот)', license: 'CC BY-SA 3.0', from: '7680×4320' };
-const CREDIT_VELOREN = { author: 'сообщество и команда Veloren (игра), PantheraLeo1359531 (скриншот)', license: 'GPLv3', from: '7680×4320' };
-const CREDIT_TOS = { author: '(CC) Blender Foundation, mango.blender.org', license: 'CC BY 3.0', from: '3840×1600' };
+const CREDIT_0AD = { author: S.credits['0ad'], license: 'CC BY-SA 3.0', from: '7680×4320' };
+const CREDIT_VELOREN = { author: S.credits.veloren, license: 'GPLv3', from: '7680×4320' };
+const CREDIT_TOS = { author: S.credits.tos, license: 'CC BY 3.0', from: '3840×1600' };
 
 const commons = (file) => `https://commons.wikimedia.org/wiki/File:${file}`;
 
@@ -50,125 +25,54 @@ const commons = (file) => `https://commons.wikimedia.org/wiki/File:${file}`;
 const WIDE = { 1440: [2560, 1440], 1080: [1920, 1080] };
 const CINE = { 1440: [2560, 1067], 1080: [1920, 800] };
 
-function shot(id, title, credit, file, sizes, hint, good, bad) {
-  return { id, group: 'images', title, img: { base: id, sizes }, credit: { ...credit, source: commons(file) }, hint, good, bad };
-}
-
-const fill = (id, title, color, key, kind, extra = {}) => ({ id, group: 'fills', title, color, ...(key ? { key: `Key${key}`, keyLabel: key } : {}), ...FILL[kind], ...extra });
+const shot = (id, credit, file, sizes) => ({ id, group: 'images', img: { base: id, sizes }, credit: { ...credit, source: commons(file) } });
+const fill = (id, color, key, kind, extra = {}) => ({ id, group: 'fills', color, kind, ...(key ? { key: `Key${key}`, keyLabel: key } : {}), ...extra });
 
 const TESTS = [
-  fill('black', 'Чёрный', '#000000', 'K', 'color', {
-    hint: 'Ищите светящиеся точки. Затем посмотрите на углы и края и слегка отклонитесь в сторону.',
-    good: 'Ровный чёрный. На IPS в тёмной комнате углы слегка светятся и меняются, когда вы двигаете головой.',
-    bad: 'Цветная или белая точка. Яркие пятна у кромки, которые видны при взгляде прямо и не меняются при движении головы.',
-  }),
-  fill('white', 'Белый', '#ffffff', 'W', 'color', {
-    hint: 'Ищите тёмные точки. Сравните центр и края.',
-    good: 'Ровный белый, края могут быть чуть темнее центра.',
-    bad: 'Тёмная точка на одном и том же месте. Жёлтые или серые пятна, полосы.',
-  }),
-  fill('red', 'Красный', '#ff0000', 'R', 'color'),
-  fill('green', 'Зелёный', '#00ff00', 'G', 'color'),
-  fill('blue', 'Синий', '#0000ff', 'B', 'color'),
-  fill('cyan', 'Голубой', '#00ffff', 'C', 'color'),
-  fill('magenta', 'Пурпурный', '#ff00ff', 'M', 'color'),
-  fill('yellow', 'Жёлтый', '#ffff00', 'Y', 'color'),
-  fill('gray75', 'Серый 75 %', '#c0c0c0', null, 'gray'),
-  fill('gray50', 'Серый 50 %', '#808080', 'A', 'gray'),
-  fill('gray25', 'Серый 25 %', '#404040', null, 'gray'),
+  fill('black', '#000000', 'K', 'color'),
+  fill('white', '#ffffff', 'W', 'color'),
+  fill('red', '#ff0000', 'R', 'color'),
+  fill('green', '#00ff00', 'G', 'color'),
+  fill('blue', '#0000ff', 'B', 'color'),
+  fill('cyan', '#00ffff', 'C', 'color'),
+  fill('magenta', '#ff00ff', 'M', 'color'),
+  fill('yellow', '#ffff00', 'Y', 'color'),
+  fill('gray75', '#c0c0c0', null, 'gray'),
+  fill('gray50', '#808080', 'A', 'gray'),
+  fill('gray25', '#404040', null, 'gray'),
 
-  { id: 'space', group: 'shadows', title: 'Туманность', sub: 'рисуется в разрешении экрана', render: sceneSpace, scene: true, key: 'KeyN', keyLabel: 'N',
-    hint: 'Посмотрите на тёмные углы, затем на край планеты.',
-    good: 'Углы чёрные или с лёгким свечением IPS. Свет на планете плавно переходит в тень.',
-    bad: 'Яркие пятна вдоль кромки экрана. Тень планеты обрывается ступенями или пятнами.' },
-  { id: 'black-levels', group: 'shadows', title: 'Уровни чёрного', sub: 'от 1 до 40 на фоне 0', render: P.blackLevels,
-    hint: 'Приглушите свет и найдите квадрат с наименьшим числом, который ещё отличается от фона.',
-    good: 'В полумраке у квадратов 2–5 уже можно заметить контур. Самые тёмные легко пропустить, это нормально.',
-    bad: 'Над числами 8 и 10 виден только чёрный фон: в тёмных сценах детали пропадут. Проверьте диапазон RGB, гамму и осветление теней в меню монитора.' },
-  { id: 'white-levels', group: 'shadows', title: 'Уровни белого', sub: 'от 210 до 254 на фоне 255', render: P.whiteLevels,
-    hint: 'Найдите квадрат с наибольшим числом, который ещё отличается от белого фона.',
-    good: 'Квадрат 250 ещё виден, у 253 контур может едва угадываться.',
-    bad: 'Даже 240 и 244 белые, как фон: облака и снег теряют фактуру. Проверьте диапазон RGB и попробуйте снизить контраст.' },
-  { id: 'nb10', group: 'shadows', title: 'Почти чёрный', sub: 'RGB 26', color: '#1a1a1a', ...FILL.nearBlack },
-  { id: 'nb5', group: 'shadows', title: 'Почти чёрный', sub: 'RGB 13', color: '#0d0d0d', ...FILL.nearBlack },
-  { id: 'nb2', group: 'shadows', title: 'Почти чёрный', sub: 'RGB 5', color: '#050505', ...FILL.nearBlack },
+  { id: 'space', group: 'shadows', render: sceneSpace, scene: true, key: 'KeyN', keyLabel: 'N' },
+  { id: 'black-levels', group: 'shadows', render: P.blackLevels },
+  { id: 'white-levels', group: 'shadows', render: P.whiteLevels },
+  { id: 'nb10', group: 'shadows', sub: 'RGB 26', color: '#1a1a1a', kind: 'nearBlack' },
+  { id: 'nb5', group: 'shadows', sub: 'RGB 13', color: '#0d0d0d', kind: 'nearBlack' },
+  { id: 'nb2', group: 'shadows', sub: 'RGB 5', color: '#050505', kind: 'nearBlack' },
 
-  { id: 'grad-gray', group: 'color', title: 'Серый градиент', sub: 'плавный, 32 и 16 ступеней', render: P.gradGray,
-    hint: 'Посмотрите на плавный переход вверху. Ступени внизу нарисованы специально.',
-    good: 'Плавный нейтральный переход. Еле заметные ступеньки допустимы.',
-    bad: 'В верхней половине резкие вертикальные полосы или розовые и зелёные участки. Внизу несколько соседних ступеней слились в одну.' },
-  { id: 'grad-dark', group: 'color', title: 'Градиент теней', sub: 'от 0 до 48', render: P.gradDark,
-    hint: 'Приглушите свет и посмотрите на переход от чёрного к тёмно-серому.',
-    good: 'Серый светлеет слева направо без цветных пятен. Тонкие ступени здесь ожидаемы, особенно в нижней половине.',
-    bad: 'Цветные пятна, резкие скачки или широкая полоса слева, слившаяся с чёрным.' },
-  { id: 'grad-rgb', group: 'color', title: 'Цветные градиенты', render: P.gradRGB,
-    hint: 'Проследите за каждой полосой слева направо.',
-    good: 'Каждая полоса плавно светлеет и не меняет оттенок.',
-    bad: 'Резкие ступени. Красный уходит в оранжевый, синий в фиолетовый.' },
-  { id: 'grad-hue', group: 'color', title: 'Спектр', render: P.gradHue,
-    hint: 'Проследите переходы между цветами.',
-    good: 'Цвета перетекают друг в друга плавно.',
-    bad: 'Резкие границы или широкие участки одного плоского цвета.' },
-  { id: 'color-bars', group: 'color', title: 'Полосы и тона кожи', render: P.colorBars,
-    hint: 'Посмотрите на ступени внизу, затем сравните образцы кожи справа вверху в обычном режиме и в sRGB.',
-    good: 'Внизу различимы границы цветных ступеней. Справа вверху шесть разных оттенков кожи, от светло-персикового до тёмно-коричневого.',
-    bad: 'Яркие ступени внизу слились. Образцы кожи заметно рыжее, чем в режиме sRGB: так монитор перенасыщает лица.' },
+  { id: 'grad-gray', group: 'color', render: P.gradGray },
+  { id: 'grad-dark', group: 'color', render: P.gradDark },
+  { id: 'grad-rgb', group: 'color', render: P.gradRGB },
+  { id: 'grad-hue', group: 'color', render: P.gradHue },
+  { id: 'color-bars', group: 'color', render: P.colorBars },
 
-  { id: 'pixel-grid', group: 'sharp', title: 'Пиксельные узоры', sub: 'тонкие линии и клетки', render: P.pixelGrid, pixel: true,
-    hint: 'Рассмотрите клетки и линии вблизи, затем отойдите на пару шагов. Кольца справа внизу рябят специально.',
-    good: 'Клетки и линии ровные, издалека однородно серые. Жёлтая рамка видна со всех сторон.',
-    bad: 'В верхнем ряду вместо прямых линий волны или широкие полосы: проверьте разрешение и масштаб. Двойной контур у линий: уменьшите резкость в меню.' },
-  { id: 'gamma', group: 'sharp', title: 'Гамма', sub: 'ориентир около 2,2', render: P.gamma, pixel: true,
-    hint: 'Прищурьтесь и найдите образец, у которого серый центр сливается с полосками.',
-    good: 'У образца 2,2 серый центр почти исчезает на фоне полосок.',
-    bad: 'Сливается 1,8 (картинка блёклая) или 2,6 (тени слишком тёмные). Проверьте режим гаммы в меню монитора.' },
-  { id: 'text', group: 'sharp', title: 'Текст', sub: 'буквы и цифры от 10 до 24 пикс.', html: buildText,
-    hint: 'Посмотрите на мелкие буквы на тёмном и светлом фоне.',
-    good: 'С обычного места соседние буквы видны раздельно, на белом и на тёмном фоне одинаково.',
-    bad: 'Вторая кромка у букв или цветная кайма, заметная с обычного места. Проверьте резкость в меню монитора и сглаживание шрифтов в системе.' },
+  { id: 'pixel-grid', group: 'sharp', render: P.pixelGrid, pixel: true },
+  { id: 'gamma', group: 'sharp', render: P.gamma, pixel: true },
+  { id: 'text', group: 'sharp', html: buildText },
 
-  { id: 'motion', group: 'motion', title: 'Шлейфы и пропуски кадров', sub: 'скорость стрелками ↑ ↓', anim: 'ghost',
-    hint: 'Следите глазами за блоком на трёх фонах и переключайте режимы отклика в меню монитора.',
-    good: 'Блок движется ровно, белая рамка узнаётся на всех трёх фонах. За ней допустим короткий мягкий след.',
-    bad: 'За рамкой тянется размытая копия: поднимите режим отклика на шаг. Резкая светлая или тёмная каёмка у рамки: верните шаг назад.' },
-  { id: 'motion-text', group: 'motion', title: 'Текст в движении', sub: 'читаемость', anim: 'text',
-    hint: 'Следите глазами за одной строкой. Меняйте скорость стрелками ↑ и ↓.',
-    good: 'На средней скорости строку можно прочитать.',
-    bad: 'Буквы расплываются в кашу в любом режиме отклика.' },
+  { id: 'motion', group: 'motion', anim: 'ghost' },
+  { id: 'motion-text', group: 'motion', anim: 'text' },
 
-  shot('0ad-city', 'Китайский город, 0 A.D.', CREDIT_0AD, '0_A.D._Alpha_26_Screenshot_2022.10.04_-_12.00.28.34,_Han-Stadt.png', WIDE,
-    'Нажимайте Z до режима «пиксель в пиксель». Посмотрите на дома в центре и на чёрную область у левого края.',
-    'У домов чёткие контуры, чёрная область без отдельных пятен.',
-    'У левого края отдельное светлое пятно (проверьте это место на чёрной заливке). У крыш двойные или мыльные контуры.'),
-  shot('0ad-palace', 'Дворец, 0 A.D.', CREDIT_0AD, '0_A.D._Alpha_26_Screenshot_2022.10.04_-_12.01.57.80,_kaiserliches_Ministerium.png', WIDE,
-    'Рассмотрите светлый песок и тёмную черепицу.',
-    'На песке видны следы и фактура, в тени под стенами различимы детали.',
-    'Песок превращается в плоское светлое пятно, черепица сливается в чёрное.'),
-  shot('veloren-valley', 'Долина, Veloren', CREDIT_VELOREN, 'Veloren_Screenshot_2023.02.09_-_16.11.00.50.png', WIDE,
-    'Сравните листву в обычном режиме и в sRGB, если он есть.',
-    'Зелень разных оттенков, дымка плавная.',
-    'Зелень однообразно-кислотная, в дымке видны ступени.'),
-  shot('veloren-town', 'Городок, Veloren', CREDIT_VELOREN, 'Veloren_Screenshot_2023.02.09_-_16.12.11.63.png', WIDE,
-    'Следите за красными крышами при смене режима изображения.',
-    'Вдали различимы красные и коричневые крыши. На снегу видны белые ступени и голубые тени, так задумано в кадре.',
-    'Соседние красные и коричневые крыши кажутся одного цвета. Сравните их в обычном режиме и в sRGB.'),
-  shot('tos-room', 'Заросшая комната, Tears of Steel', CREDIT_TOS, 'Tears_of_Steel_frame_04_2b.jpg', CINE,
-    'Посмотрите на кирпичи и листья вдали от ламп.',
-    'В тени различима фактура кирпича и листьев.',
-    'Справа от людей тёмные кирпичи слились в одно пятно, швов не видно. Сверьтесь с тестом «Уровни чёрного».'),
-  shot('tos-harbor', 'Город в синей дымке, Tears of Steel', CREDIT_TOS, 'Tears_of_Steel_frame_03_1a.jpg', CINE,
-    'Посмотрите на небо, затем на крыши на переднем плане.',
-    'Небо плавное, крыши детальные.',
-    'На небе полосы или кольца.'),
-  shot('tos-skyline', 'Луч над промзоной, Tears of Steel', CREDIT_TOS, 'Tears_of_Steel_frame_00_1c.jpg', CINE,
-    'Проследите, как луч растворяется в дымке.',
-    'Переход от луча к дымке плавный, здания внизу различимы.',
-    'Вокруг луча ступени, низ кадра сливается в тёмное пятно.'),
-  shot('tos-scrap', 'Свалка роботов, Tears of Steel', CREDIT_TOS, 'Tears_of_Steel_frame_09_1a.jpg', CINE,
-    'Рассмотрите края металлических деталей.',
-    'Контуры чёткие, без обводки.',
-    'Светлые или тёмные ореолы вокруг контуров: уменьшите резкость в меню монитора.'),
+  shot('0ad-city', CREDIT_0AD, '0_A.D._Alpha_26_Screenshot_2022.10.04_-_12.00.28.34,_Han-Stadt.png', WIDE),
+  shot('0ad-palace', CREDIT_0AD, '0_A.D._Alpha_26_Screenshot_2022.10.04_-_12.01.57.80,_kaiserliches_Ministerium.png', WIDE),
+  shot('veloren-valley', CREDIT_VELOREN, 'Veloren_Screenshot_2023.02.09_-_16.11.00.50.png', WIDE),
+  shot('veloren-town', CREDIT_VELOREN, 'Veloren_Screenshot_2023.02.09_-_16.12.11.63.png', WIDE),
+  shot('tos-room', CREDIT_TOS, 'Tears_of_Steel_frame_04_2b.jpg', CINE),
+  shot('tos-harbor', CREDIT_TOS, 'Tears_of_Steel_frame_03_1a.jpg', CINE),
+  shot('tos-skyline', CREDIT_TOS, 'Tears_of_Steel_frame_00_1c.jpg', CINE),
+  shot('tos-scrap', CREDIT_TOS, 'Tears_of_Steel_frame_09_1a.jpg', CINE),
 ];
+
+// Тексты теста: общие для вида заливки, поверх них собственные (title, sub, hint, good, bad).
+for (const t of TESTS) Object.assign(t, t.kind ? S.fill[t.kind] : {}, S.tests[t.id]);
 
 const byId = new Map(TESTS.map((t) => [t.id, t]));
 const byKey = new Map(TESTS.filter((t) => t.key).map((t) => [t.key, t]));
@@ -179,24 +83,24 @@ const VARIANT = physW >= 2400 ? 1440 : 1080;
 for (const t of TESTS) {
   if (!t.img) continue;
   const [w, h] = t.img.sizes[VARIANT];
-  Object.assign(t.img, { src: `img/${t.img.base}-${VARIANT}.webp`, thumb: `img/thumb/${t.img.base}.jpg`, w, h });
+  Object.assign(t.img, { src: `/img/${t.img.base}-${VARIANT}.webp`, thumb: `/img/thumb/${t.img.base}.jpg`, w, h });
   t.sub = `${w}×${h}`;
 }
 
 function buildText() {
   const root = el('div', 'text-test');
-  const sample = 'Съешь же ещё этих мягких французских булок, да выпей чаю. The quick brown fox jumps over the lazy dog. 0123456789';
+  const T = S.textTest;
   for (const theme of ['dark', 'light']) {
     const col = el('div', `text-col ${theme}`);
     for (const size of [10, 11, 12, 13, 14, 16, 18, 20, 24]) {
-      const p = el('p', null, `${size} пикс. ${sample}`);
+      const p = el('p', null, `${T.size(size)} ${T.sample}`);
       p.style.fontSize = `${size}px`;
       col.append(p);
     }
-    col.append(el('p', 'serif', 'С засечками, 13 пикс. Ёжик в тумане, 1Il|O0 {}[]()'));
-    col.append(el('p', 'mono', 'Моноширинный, 13 пикс. Ёжик в тумане, 1Il|O0 {}[]()'));
+    col.append(el('p', 'serif', T.serif));
+    col.append(el('p', 'mono', T.mono));
     const c = el('p', 'colored');
-    c.append(el('span', null, 'Красный на синем'), el('span', null, 'Синий на красном'), el('span', null, 'Зелёный на пурпурном'));
+    c.append(...T.colored.map((x) => el('span', null, x)));
     col.append(c);
     root.append(col);
   }
@@ -257,7 +161,8 @@ function buildHome() {
     lic.href = LIC[c.license];
     lic.rel = 'noopener license';
     lic.target = '_blank';
-    li.append(a, `. Авторы: ${c.author}. Лицензия `, lic, `. Размер оригинала ${c.from}.`);
+    const dot = t.title.endsWith('.') ? ' ' : '. ';
+    li.append(a, `${dot}${S.ui.authors}: ${c.author}. ${S.ui.license} `, lic, `. ${S.ui.original} ${c.from}.`);
     credits.append(li);
   }
 }
@@ -291,7 +196,7 @@ function swatch(t) {
   const name = el('span', 'sw-name', t.title);
   if (t.keyLabel) {
     const k = el('kbd', 'sw-key', t.keyLabel);
-    k.title = `Клавиша ${t.keyLabel}`;
+    k.title = S.ui.key(t.keyLabel);
     name.append(k);
   }
   if (t.sub) name.append(el('span', 'sw-sub', t.sub));
@@ -398,7 +303,7 @@ function drawPreview(t, canvas) {
       ctx.fillStyle = fg;
       ctx.font = `500 ${Math.round(rh * 0.34)}px "Golos Text", system-ui, sans-serif`;
       ctx.textBaseline = 'middle';
-      ctx.fillText('Съешь же ещё этих мягких булок', -i * 40 - 10, Math.round(i * rh + rh / 2));
+      ctx.fillText(S.textTest.motionPreview, -i * 40 - 10, Math.round(i * rh + rh / 2));
     });
   } else if (t.html) {
     const half = Math.round(w / 2);
@@ -410,9 +315,9 @@ function drawPreview(t, canvas) {
     [12, 15, 18, 22, 27].reduce((y, size) => {
       ctx.font = `500 ${size}px "Golos Text", system-ui, sans-serif`;
       ctx.fillStyle = '#fff';
-      ctx.fillText('Ёжик в тумане', 16, y);
+      ctx.fillText(S.textTest.preview, 16, y);
       ctx.fillStyle = '#000';
-      ctx.fillText('Ёжик в тумане', half + 16, y);
+      ctx.fillText(S.textTest.preview, half + 16, y);
       return y + size * 1.45;
     }, 22);
   }
@@ -422,12 +327,12 @@ function drawPreview(t, canvas) {
 // Видео: плеер YouTube загружается только по нажатию.
 
 const VIDEOS = [
-  { id: 'UXqq0ZvbOnk', title: 'Charge', by: 'Blender Studio', what: 'Рассмотрите детали в тёмных сценах и движение на фоне снега.' },
-  { id: 'WhWc3b3KhnY', title: 'Spring', by: 'Blender Studio', what: 'Посмотрите, плавно ли меняется цвет в тумане и нет ли в нём полос.' },
-  { id: 'R6MlUcmOul8', title: 'Tears of Steel', by: 'Blender Foundation', what: 'Тёмные сцены с яркими источниками света и мелкими деталями.' },
-  { id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny, 4K 60 кадров/с', by: 'Blender Foundation', what: '60 кадров в секунду. Следите за движением и рассмотрите шерсть и траву.' },
-  { id: 'LXb3EKWsInQ', title: 'Costa Rica in 4K 60fps HDR', by: 'Jacob и Katie Schwarz', what: 'Листва, птицы и насыщенная зелень. На мониторе без HDR YouTube покажет обычную версию.' },
-];
+  { id: 'UXqq0ZvbOnk', title: 'Charge' },
+  { id: 'WhWc3b3KhnY', title: 'Spring' },
+  { id: 'R6MlUcmOul8', title: 'Tears of Steel' },
+  { id: 'aqz-KE-bpKQ', title: 'Big Buck Bunny' },
+  { id: 'LXb3EKWsInQ', title: 'Costa Rica in 4K 60fps HDR' },
+].map((v) => ({ ...v, ...S.videos[v.id] }));
 
 function buildVideos() {
   const list = $('#video-list');
@@ -436,12 +341,12 @@ function buildVideos() {
     const frame = el('div', 'video-frame');
     const btn = el('button', 'video-load');
     btn.type = 'button';
-    btn.append(el('span', null, 'Загрузить плеер'));
-    btn.setAttribute('aria-label', `Загрузить плеер YouTube: ${v.title}`);
+    btn.append(el('span', null, S.ui.loadPlayer));
+    btn.setAttribute('aria-label', S.ui.loadPlayerAria(v.title));
     btn.addEventListener('click', () => {
       const f = document.createElement('iframe');
       f.src = `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&autoplay=1`;
-      f.title = `${v.title} на YouTube`;
+      f.title = S.ui.iframeTitle(v.title);
       f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
       f.allowFullscreen = true;
       f.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -449,7 +354,7 @@ function buildVideos() {
       f.focus();
     });
     frame.append(btn);
-    const link = el('a', null, 'Смотреть на YouTube');
+    const link = el('a', null, S.ui.watch);
     link.href = `https://www.youtube.com/watch?v=${v.id}`;
     link.target = '_blank';
     link.rel = 'noopener';
@@ -493,7 +398,7 @@ async function enterFullscreen() {
     else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
     else throw new Error('unsupported');
   } catch {
-    flash('Браузер не включил полный экран. Нажмите F11 (Windows) или ⌃⌘F (macOS).');
+    flash(S.ui.fsFail);
   }
 }
 
@@ -530,9 +435,9 @@ function physSize() {
 function scaleNote() {
   const d = state.dpr;
   const pct = Math.round(d * 100);
-  if (d === 1) return 'Одному пикселю страницы соответствует один пиксель экрана.';
-  if (Number.isInteger(d)) return 'Узор рисуется в физических пикселях экрана.';
-  return 'Если тонкие линии размыты, сбросьте масштаб браузера до 100 % и проверьте масштаб в настройках системы.';
+  if (d === 1) return S.ui.scale1;
+  if (Number.isInteger(d)) return S.ui.scaleInt;
+  return S.ui.scaleFrac;
 }
 
 function makeCanvas(W, H, cssW, cssH) {
@@ -543,8 +448,6 @@ function makeCanvas(W, H, cssW, cssH) {
   c.style.height = `${cssH}px`;
   return c;
 }
-
-const SCENE_NOTE = 'Сцена нарисована браузером в размере окна, без сжатия.';
 
 function renderCurrent() {
   const t = state.current;
@@ -563,7 +466,7 @@ function renderCurrent() {
 
   if (t.color) {
     content.style.background = t.color;
-    meta.push(`Цвет ${t.color.toUpperCase()}. Переключайте тесты стрелками ← и →.`);
+    meta.push(S.ui.fillMeta(t.color.toUpperCase()));
   } else if (t.render) {
     const key = `${t.id}:${W}x${H}`;
     let c = sceneCache.get(key);
@@ -580,19 +483,19 @@ function renderCurrent() {
           t.render(ctx, W, H);
         } catch (err) {
           console.error(err);
-          flash('Не удалось показать тест. Обновите страницу и попробуйте ещё раз.', 8000);
+          flash(S.ui.drawFail, 8000);
           return;
         }
         if (t.scene) {
           sceneCache.set(key, c);
           if (sceneCache.size > 4) sceneCache.delete(sceneCache.keys().next().value);
-          if (hudMsg.textContent.startsWith('Сцена рисуется')) hudMsg.hidden = true;
+          if (hudMsg.textContent === S.ui.sceneDrawing) hudMsg.hidden = true;
         }
       };
       if (t.scene) {
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, W, H);
-        hudMsg.textContent = 'Сцена рисуется…';
+        hudMsg.textContent = S.ui.sceneDrawing;
         hudMsg.hidden = false;
         // Даём браузеру показать сообщение перед тяжёлой отрисовкой.
         requestAnimationFrame(() => setTimeout(() => {
@@ -600,14 +503,14 @@ function renderCurrent() {
         }, 30));
       } else draw();
     }
-    if (t.scene) meta.push(`${SCENE_NOTE} Размер ${W}×${H} пикс.`);
+    if (t.scene) meta.push(S.ui.sceneNote(W, H));
     if (t.pixel) meta.push(scaleNote());
   } else if (t.anim) {
     const c = makeCanvas(W, H, cssW, cssH);
     content.append(c);
     anim = createMotion(c, t.anim, state);
     anim.start();
-    meta.push('Число кадров вверху считает браузер, обычно оно близко к частоте монитора. Если оно заметно ниже, закройте другие вкладки и откройте тест заново.');
+    meta.push(S.ui.motionMeta);
   } else if (t.html) {
     content.append(t.html());
     content.className = 'scroll';
@@ -617,40 +520,40 @@ function renderCurrent() {
     im.alt = t.title;
     im.draggable = false;
     im.src = t.img.src;
-    hudMsg.textContent = 'Изображение загружается…';
+    hudMsg.textContent = S.ui.imgLoading;
     hudMsg.hidden = false;
     im.onload = () => {
       if (state.current !== t) return;
-      if (hudMsg.textContent.startsWith('Изображение загружается')) hudMsg.hidden = true;
+      if (hudMsg.textContent === S.ui.imgLoading) hudMsg.hidden = true;
     };
     im.onerror = () => {
       if (state.current !== t) return;
-      flash('Изображение не загрузилось. Проверьте соединение или откройте оригинал по ссылке «Источник».', 8000);
+      flash(S.ui.imgFail, 8000);
     };
     content.append(im);
     applyImgMode(im, t);
     const c = t.credit;
-        meta.push(`Кадр ${t.img.w}×${t.img.h}, окно ${W}×${H}. Масштаб «${modeName()}», клавиша Z меняет его. Авторы: ${c.author}.`);
+    meta.push(S.ui.imgMeta(t.img.w, t.img.h, W, H, modeName(), c.author));
   }
 
   hudTitle.textContent = t.color && t.sub ? `${t.title}, ${t.sub}` : t.title;
   hudHint.textContent = t.hint || '';
-  verdict(hudGood, 'Норма', t.good);
-  verdict(hudBad, 'Плохо', t.bad);
+  verdict(hudGood, S.ui.good, t.good);
+  verdict(hudBad, S.ui.bad, t.bad);
   hudMeta.replaceChildren(meta.join(' '));
   if (t.credit) {
-    const a = el('a', null, `Источник, ${t.credit.license}`);
+    const a = el('a', null, S.ui.source(t.credit.license));
     a.href = t.credit.source;
     a.target = '_blank';
     a.rel = 'noopener';
     hudMeta.append(' ', a);
   }
   $('#btn-zoom').hidden = !t.img;
-  $('#hud-pos').textContent = `${TESTS.indexOf(t) + 1} из ${TESTS.length}`;
+  $('#hud-pos').textContent = S.ui.pos(TESTS.indexOf(t) + 1, TESTS.length);
 }
 
 function modeName() {
-  return { fit: 'вписать', fill: 'заполнить', '1:1': 'пиксель в пиксель' }[state.imgMode];
+  return S.ui.modes[state.imgMode];
 }
 
 let pan = { x: 0, y: 0 };
@@ -671,7 +574,7 @@ function applyImgMode(im, t) {
 function cycleImgMode() {
   state.imgMode = { fit: 'fill', fill: '1:1', '1:1': 'fit' }[state.imgMode];
   renderCurrent();
-  flash(`Масштаб: ${modeName()}`, 1800);
+  flash(S.ui.zoomFlash(modeName()), 1800);
 }
 
 function open(id, { fullscreen = false, push = false } = {}) {
@@ -879,13 +782,13 @@ $('#start').addEventListener('click', () => open('black', { fullscreen: true, pu
 
 async function screenInfo() {
   const dpr = window.devicePixelRatio || 1;
-  const parts = [`Экран около ${Math.round(screen.width * dpr)}×${Math.round(screen.height * dpr)} пикс. по данным браузера`];
-  if (matchMedia('(color-gamut: p3)').matches) parts.push('поддерживается охват P3');
-  if (matchMedia('(dynamic-range: high)').matches) parts.push('поддерживается HDR');
+  const parts = [S.ui.screen(Math.round(screen.width * dpr), Math.round(screen.height * dpr))];
+  if (matchMedia('(color-gamut: p3)').matches) parts.push(S.ui.p3);
+  if (matchMedia('(dynamic-range: high)').matches) parts.push(S.ui.hdr);
   const out = $('#screen-info');
-  out.textContent = `${parts.join(', ')}. Частота кадров измеряется…`;
+  out.textContent = `${parts.join(', ')}. ${S.ui.measuring}`;
   const hz = await measureRefresh();
-  out.textContent = `${parts.join(', ')}. ${hz ? `Браузер обновляет кадр примерно ${Math.round(hz)} раз в секунду` : 'Частоту кадров измерить не удалось, её покажет тест «Шлейфы»'}.`;
+  out.textContent = `${parts.join(', ')}. ${hz ? S.ui.hz(Math.round(hz)) : S.ui.noHz}.`;
 }
 
 buildWedge();
@@ -898,6 +801,6 @@ screenInfo();
   const m = location.hash.match(/^#t=([\w-]+)/);
   if (m && byId.has(m[1])) {
     open(m[1]);
-    flash('Нажмите F, чтобы развернуть тест на весь экран. Esc закрывает его.', 5000);
+    flash(S.ui.deepLink, 5000);
   }
 }
