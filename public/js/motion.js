@@ -68,7 +68,7 @@ export function createMotion(canvas, mode, state) {
   // Строки заголовка: на узком экране текст переносится на вторую строку.
   function headerLines(W, k, dpr) {
     const speed = SPEEDS[state.speedIdx];
-    const pxPerFrame = shownHz ? (speed * dpr) / shownHz : 0;
+    const pxPerFrame = shownHz ? speed / shownHz : 0; // в тех же CSS-пикселях, что и скорость
     const hz = shownHz ? S.motion.hz(Math.round(shownHz)) : S.motion.measuring;
     const step = shownHz ? S.motion.step(pxPerFrame) : '';
     const a = S.motion.line(hz, speed, step);
